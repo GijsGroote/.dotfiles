@@ -1,13 +1,25 @@
--- LSP and LS Installer
+-- LSP setup using the native vim.lsp.config / vim.lsp.enable API (nvim 0.11+).
+-- nvim-lspconfig only provides the default server configs (its lsp/*.lua files).
 require("nvim-dap-virtual-text").setup {}
---
-local lspconfig = require "lspconfig"
-local def = require "lsp.default-lsp"
-lspconfig.lua_ls.setup {
-  capabilities = def.capabilities,
-  on_attach = def.on_attach,
-  signatureHelp = { enable = true },
 
+local def = require "lsp.default-lsp"
+
+-- Defaults for every server.
+vim.lsp.config("*", {
+  capabilities = def.capabilities,
+})
+
+-- Keymaps for every server. Done via LspAttach instead of on_attach so the
+-- server's own on_attach from nvim-lspconfig (e.g. pyright/rust_analyzer
+-- commands) isn't overwritten.
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("user-lsp-attach", { clear = true }),
+  callback = function(args)
+    def.on_attach(vim.lsp.get_client_by_id(args.data.client_id), args.buf)
+  end,
+})
+
+vim.lsp.config("lua_ls", {
   settings = {
     Lua = {
       runtime = {
@@ -20,48 +32,32 @@ lspconfig.lua_ls.setup {
       signatureHelp = { enable = true },
     },
   },
-}
+})
 
-require("lspconfig").marksman.setup {}
-
-local configs = require "lspconfig.configs"
--- Check if it's already defined for when reloading this file.
-configs.up = {
-  default_config = {
-    cmd = { "up", "xpls", "serve", "--verbose" },
-    filetypes = { "yaml" },
-    root_dir = lspconfig.util.root_pattern "crossplane.yaml",
-  },
-}
-
-require("lspconfig")["up"].setup {
+-- Crossplane language server (not shipped by nvim-lspconfig).
+vim.lsp.config("up", {
   cmd = { "up", "xpls", "serve", "--verbose" },
   filetypes = { "yaml" },
-  root_dir = lspconfig.util.root_pattern "crossplane.yaml",
-  on_attach = def.on_attach,
-}
+  root_markers = { "crossplane.yaml" },
+})
 
-require("lspconfig").bashls.setup {
+vim.lsp.config("bashls", {
   filetypes = { "sh", "zsh" },
-}
+})
 
-require("lspconfig")["yamlls"].setup {
-  {
-    on_attach = def.on_attach,
-    capabilities = def.capabilities,
-    filetypes = { "yaml", "yml" },
-    flags = { debounce_test_changes = 150 },
-    settings = {
-      yaml = {
-        format = {
-          enable = true,
-          singleQuote = true,
-          printWidth = 120,
-        },
-        hover = true,
-        completion = true,
-        validate = true,
+vim.lsp.config("yamlls", {
+  filetypes = { "yaml", "yml" },
+  flags = { debounce_text_changes = 150 },
+  settings = {
+    yaml = {
+      format = {
+        enable = true,
+        singleQuote = true,
+        printWidth = 120,
       },
+      hover = true,
+      completion = true,
+      validate = true,
       schemas = {
         ["https://json.schemastore.org/github-workflow.json"] = "/.github/workflows/*",
         ["http://json.schemastore.org/github-action"] = { ".github/action.{yml,yaml}" },
@@ -72,25 +68,13 @@ require("lspconfig")["yamlls"].setup {
       },
     },
   },
-}
+})
 
-require("ionide").setup {
-  on_attach = def.on_attach,
-  capabilities = def.capabilities,
-}
-
--- PROJECT: lsp_lines
--- When using lsp_lines, this needs to be disabled
-vim.diagnostic.config {
-  virtual_text = true,
-}
-
-lspconfig.gopls.setup {
+vim.lsp.config("gopls", {
   cmd = { "gopls" },
-  -- for postfix snippets and analyzers
-  capabilities = def.capabilities,
   settings = {
     gopls = {
+      -- for postfix snippets and analyzers
       experimentalPostfixCompletions = true,
       analyses = {
         unusedparams = true,
@@ -109,5 +93,12 @@ lspconfig.gopls.setup {
       },
     },
   },
-  on_attach = def.on_attach,
+})
+
+vim.lsp.enable { "lua_ls", "marksman", "up", "bashls", "yamlls", "ionide", "gopls" }
+
+-- PROJECT: lsp_lines
+-- When using lsp_lines, this needs to be disabled
+vim.diagnostic.config {
+  virtual_text = true,
 }
