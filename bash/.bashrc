@@ -186,3 +186,7 @@ shopt -s extglob
 z OperatorGui2
 
 cd /home/gijs/Documents/
+source /home/gijs/Documents/Blackware.OperatorGui2/scripts/dotnet-customer-completion.bash
+
+alias opop="cd /home/gijs/Documents/Blackware.OperatorGui2/Blackware.OperatorGui2"
+
