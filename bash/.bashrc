@@ -118,6 +118,7 @@ alias op='xdg-open'
 # shorten name for neovim
 alias v="nvim"
 alias vi="nvim"
+alias vim="nvim"
 
 # shorten name to clear terminal
 alias c="clear"
