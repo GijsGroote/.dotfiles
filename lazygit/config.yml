@@ -1,0 +1,6 @@
+os:
+  # Outside nvim: just run nvim.
+  # Inside nvim (lazygit.nvim float, $NVIM set): hand the file to that nvim; LazygitEdit
+  # (~/.config/nvim/lua/plugins/lazygit.lua) closes lazygit and opens the file there.
+  edit: 'if [ -z "$NVIM" ]; then nvim -- {{filename}}; else f={{filename}}; nvim --server "$NVIM" --remote-expr "v:lua.LazygitEdit(''$f'', 0)" >/dev/null; fi'
+  editAtLine: 'if [ -z "$NVIM" ]; then nvim +{{line}} -- {{filename}}; else f={{filename}}; nvim --server "$NVIM" --remote-expr "v:lua.LazygitEdit(''$f'', {{line}})" >/dev/null; fi'

@@ -1,0 +1,6 @@
+# Loaded on top of config.yml only when lazygit is started from nvim (lazygit.nvim, see
+# ~/.config/nvim/lua/plugins/lazygit.lua). The edit command there only hands the file to the
+# running nvim and returns at once, so lazygit must not suspend / ask "Press enter to return":
+# it has to stay active to receive the "q" that closes it.
+os:
+  editInTerminal: false
